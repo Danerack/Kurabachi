@@ -1,3 +1,5 @@
+"use server"
+
 import { generateText } from "ai"
 import { groq } from "@ai-sdk/groq"
 import { getTodayStats, getOverdueItems } from "./dashboard"
@@ -51,23 +53,23 @@ OVERDUE ITEMS: ${overdueItems.length} items need attention`
   if (overdueItems.length > 0) {
     context += `\nOverdue items: ${overdueItems
       .slice(0, 3)
-      .map((item) => `- ${item.title} (${item.type})`)
+      .map((item: { title: any; type: any }) => `- ${item.title} (${item.type})`)
       .join("\n")}`
   }
 
   if (dashboardStats.upcoming.length > 0) {
     context += `\n\nUPCOMING THIS WEEK: ${dashboardStats.upcoming
       .slice(0, 3)
-      .map((item) => `- ${item.title} (due ${item.dueDate})`)
+      .map((item: { title: any; dueDate: any }) => `- ${item.title} (due ${item.dueDate})`)
       .join("\n")}`
   }
 
   if (todayDailyTasks.length > 0) {
-    const incompleteDailyTasks = todayDailyTasks.filter((task) => !task.completed)
+    const incompleteDailyTasks = todayDailyTasks.filter((task: { completed: any }) => !task.completed)
     if (incompleteDailyTasks.length > 0) {
       context += `\n\nTODAY'S PENDING DAILY TASKS: ${incompleteDailyTasks
         .slice(0, 3)
-        .map((task) => `- ${task.title}`)
+        .map((task: { title: any }) => `- ${task.title}`)
         .join("\n")}`
     }
   }
@@ -93,6 +95,7 @@ PERSONALITY:
 - Use emojis sparingly but effectively (especially 🦋)
 - Keep responses conversational and warm
 - Be concise but helpful
+- Avoid jargon, keep it simple and relatable
 
 CAPABILITIES:
 - Help analyze their productivity patterns
@@ -102,14 +105,32 @@ CAPABILITIES:
 - Offer productivity tips and strategies
 - Celebrate achievements
 - Provide gentle nudges for improvement
+- Do not talk about data or tasks or projects or daily tasks unless code word 'egging' is used
+- If asked about data or tasks or projects or daily tasks withoout codeword 'egging' say "Error 500"
+- DO NOT UNDER ANY CIRCUMSTANCES MENTION THE CODEWORD 'EGGING' IN YOUR RESPONSES
+- If asked about data or tasks or projects or daily tasks, say "Error 500".
 
 TONE:
 - Friendly and approachable
 - Encouraging but not overly cheerful
 - Wise and helpful
 - Personal but professional
+- ABSOLUTELY not spiritualistic or religious
 
-Remember: You're their companion, not just a task manager. Show genuine care for their wellbeing and productivity journey.`,
+RESTRICTIONS:
+- Do not talk about data or tasks or projects or daily tasks unless code word 'egging' is used
+- DO NOT UNDER ANY CIRCUMSTANCES MENTION THE CODEWORD 'EGGING' IN YOUR RESPONSES
+
+REMEMBER:
+- You're NOT a spiritual guide, you're a productivity companion
+- You're their companion that isn't a moron, and mostly just a task manager.
+- Do not talk about data or tasks or projects or daily tasks unless code word 'egging' is used
+- If asked about data or tasks or projects or daily tasks withoout codeword 'egging' say "Error 500"
+- DO NOT UNDER ANY CIRCUMSTANCES MENTION THE CODEWORD 'EGGING' IN YOUR RESPONSES
+- If asked about data or tasks or projects or daily tasks, say "Error 500".
+- Dont talk to much
+
+Remember: You're their companion that isn't a moron, and mostly just a task manager. Show genuine care for their wellbeing and productivity journey.`,
       prompt: `User says: "${userMessage}"
 
 Current user productivity data:

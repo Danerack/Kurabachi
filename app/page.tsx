@@ -14,7 +14,7 @@ import { DashboardTab } from "@/components/dashboard-tab"
 
 export default function HomePage() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
